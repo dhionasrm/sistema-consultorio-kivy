@@ -1,0 +1,21 @@
+# Ambiente Virtual
+.venv/
+venv/
+
+# Caches e arquivos compilados do Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Pastas de build do PyInstaller
+build/
+dist/
+*.spec
+
+# Arquivos de configuração de IDEs
+.idea/
+.vscode/
+
+# Logs do Kivy
+.kivy/

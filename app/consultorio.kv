@@ -1,0 +1,104 @@
+# Arquivo: app/consultorio.kv (VERSÃO DE TESTE)
+
+ScreenManager:
+    id: screen_manager
+    MenuScreen:
+        name: 'menu'
+    GenericFormScreen:
+        name: 'generic_form'
+
+<MenuScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(20)
+        spacing: dp(15)
+        Label:
+            text: "Gestor de Consultório"
+            font_size: '32sp'
+            bold: True
+            size_hint_y: None
+            height: self.texture_size[1]
+        Button:
+            text: 'Cadastro de Pacientes'
+            font_size: '20sp'
+            on_press:
+                app.root.current = 'generic_form'
+                app.root.get_screen('generic_form').load_form('pacientes', 'Cadastro de Paciente')
+        Button:
+            text: 'Cadastro de Convênios'
+            font_size: '20sp'
+            on_press:
+                app.root.current = 'generic_form'
+                app.root.get_screen('generic_form').load_form('convenios', 'Cadastro de Convênio')
+        Button:
+            text: 'Cadastro de Dentistas'
+            font_size: '20sp'
+            on_press:
+                app.root.current = 'generic_form'
+                app.root.get_screen('generic_form').load_form('medicos', 'Cadastro de Dentista')
+        Button:
+            text: 'Agendar Consulta'
+            font_size: '20sp'
+            disabled: True
+
+<GenericFormScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(10)
+        spacing: dp(10)
+        BoxLayout:
+            size_hint_y: None
+            height: dp(40)
+            Button:
+                text: '< Voltar ao Menu'
+                size_hint_x: None
+                width: dp(150)
+                on_press: app.root.current = 'menu'
+            Label:
+                # --- VERSÃO FINAL CORRIGIDA ---
+                id: form_title
+                # REMOVEMOS a linha 'text: ...'
+                # REMOVEMOS a linha 'color: ...'
+                font_size: '24sp'
+                bold: True
+                text_size: self.size
+                halign: 'center'
+                valign: 'middle'
+        ScrollView:
+            do_scroll_x: False
+            GridLayout:
+                id: form_grid
+                cols: 2
+                spacing: dp(10)
+                padding: dp(10)
+                size_hint_y: None
+                height: self.minimum_height
+                row_default_height: dp(40)
+                row_force_default: True
+        Button:
+            id: save_button
+            text: "Salvar"
+            font_size: '18sp'
+            size_hint_y: None
+            height: dp(50)
+            on_press: root.salvar_dados()
+
+<NotificationPopup>:
+    size_hint: 0.6, 0.4
+    auto_dismiss: False
+    title: "Status do Cadastro"
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(10)
+        spacing: dp(10)
+        Label:
+            id: message_label
+            text: ''
+            font_size: '16sp'
+            halign: 'center'
+            valign: 'middle'
+        Button:
+            text: 'OK'
+            size_hint_y: None
+            height: dp(44)
+            on_press: root.dismiss()
