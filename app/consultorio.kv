@@ -1,5 +1,4 @@
-# Arquivo: app/consultorio.kv (VERSÃO DE TESTE)
-
+# Arquivo: app/consultorio.kv (VERSÃO CORRIGIDA)
 ScreenManager:
     id: screen_manager
     MenuScreen:
@@ -8,7 +7,7 @@ ScreenManager:
         name: 'generic_form'
     AppointmentScreen:
         name: 'appointment_screen'
-    DoctorScheduleScreen: # Adicionamos a nova tela aqui
+    DoctorScheduleScreen:
         name: 'doctor_schedule_screen'
 
 <MenuScreen>:
@@ -16,35 +15,40 @@ ScreenManager:
         orientation: 'vertical'
         padding: dp(20)
         spacing: dp(15)
+        
         Label:
             text: "Gestor de Consultório"
             font_size: '32sp'
             bold: True
             size_hint_y: None
             height: self.texture_size[1]
+        
         Button:
             text: 'Cadastro de Pacientes'
             font_size: '20sp'
             on_press:
                 app.root.current = 'generic_form'
                 app.root.get_screen('generic_form').load_form('pacientes', 'Cadastro de Paciente')
+        
         Button:
             text: 'Cadastro de Convênios'
             font_size: '20sp'
             on_press:
                 app.root.current = 'generic_form'
                 app.root.get_screen('generic_form').load_form('convenios', 'Cadastro de Convênio')
+        
         Button:
             text: 'Cadastro de Dentistas'
             font_size: '20sp'
             on_press:
                 app.root.current = 'generic_form'
                 app.root.get_screen('generic_form').load_form('medicos', 'Cadastro de Dentista')
+        
         Button:
             text: 'Agendar Consulta'
             font_size: '20sp'
-            disabled: True
-
+            on_press: app.root.current = 'appointment_screen'
+        
         Button:
             text: 'Gerenciar Agenda dos Dentistas'
             font_size: '20sp'
@@ -55,6 +59,7 @@ ScreenManager:
         orientation: 'vertical'
         padding: dp(10)
         spacing: dp(10)
+        
         BoxLayout:
             size_hint_y: None
             height: dp(40)
@@ -64,17 +69,14 @@ ScreenManager:
                 width: dp(150)
                 on_press: app.root.current = 'menu'
             Label:
-                # --- VERSÃO FINAL CORRIGIDA ---
                 id: form_title
-                # REMOVEMOS a linha 'text: ...'
-                # REMOVEMOS a linha 'color: ...'
                 font_size: '24sp'
                 bold: True
                 text_size: self.size
                 halign: 'center'
                 valign: 'middle'
+        
         ScrollView:
-            do_scroll_x: False
             GridLayout:
                 id: form_grid
                 cols: 2
@@ -83,7 +85,7 @@ ScreenManager:
                 size_hint_y: None
                 height: self.minimum_height
                 row_default_height: dp(40)
-                row_force_default: True
+        
         Button:
             id: save_button
             text: "Salvar"
@@ -92,12 +94,84 @@ ScreenManager:
             height: dp(50)
             on_press: root.salvar_dados()
 
-# --- NOVA TELA DE GERENCIAMENTO DE AGENDA ---
+<AppointmentScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        padding: dp(10)
+        spacing: dp(10)
+        
+        BoxLayout:
+            size_hint_y: None
+            height: dp(40)
+            Button:
+                text: '< Voltar ao Menu'
+                size_hint_x: None
+                width: dp(150)
+                on_press: app.root.current = 'menu'
+            Label:
+                text: "Agendamento de Consulta"
+                font_size: '24sp'
+                bold: True
+        
+        ScrollView:
+            GridLayout:
+                cols: 2
+                spacing: dp(10)
+                padding: dp(10)
+                size_hint_y: None
+                height: self.minimum_height
+                row_default_height: dp(40)
+                
+                Label:
+                    text: 'Paciente:'
+                Spinner:
+                    id: paciente_spinner
+                    text: 'Selecione o Paciente'
+                
+                Label:
+                    text: 'Dentista:'
+                Spinner:
+                    id: dentista_spinner
+                    text: 'Selecione o Dentista'
+                
+                Label:
+                    text: 'Procedimento (opcional):'  # Indicar que é opcional
+                BoxLayout:
+                    Spinner:
+                        id: procedimento_spinner
+                        text: 'Selecione o Procedimento'
+                        on_text: root.atualizar_duracao()
+                    Label:
+                        id: duracao_label
+                        text: ''
+                        size_hint_x: None
+                        width: dp(100)
+                
+                Label:
+                    text: 'Data (AAAA-MM-DD):'
+                TextInput:
+                    id: data_input
+                    hint_text: 'Ex: 2025-09-29'
+                
+                Label:
+                    text: 'Hora (HH:MM):'
+                TextInput:
+                    id: hora_input
+                    hint_text: 'Ex: 14:30'
+        
+        Button:
+            text: "Salvar Agendamento"
+            font_size: '18sp'
+            size_hint_y: None
+            height: dp(50)
+            on_press: root.salvar_agendamento()
+
 <DoctorScheduleScreen>:
     BoxLayout:
         orientation: 'vertical'
         padding: dp(10)
         spacing: dp(10)
+        
         BoxLayout:
             size_hint_y: None
             height: dp(40)
@@ -110,11 +184,7 @@ ScreenManager:
                 text: "Gerenciar Agenda Médica"
                 font_size: '24sp'
                 bold: True
-                text_size: self.size
-                halign: 'center'
-                valign: 'middle'
         
-        # Seção de Cadastro/Edição
         GridLayout:
             cols: 2
             size_hint_y: None
@@ -127,33 +197,33 @@ ScreenManager:
             Spinner:
                 id: medico_agenda_spinner
                 text: 'Selecione...'
-                on_text: root.exibir_agenda_medico() # Chama a função ao selecionar
-
+                on_text: root.exibir_agenda_medico()
+            
             Label:
                 text: 'Dia da Semana:'
             Spinner:
                 id: dia_semana_spinner
                 text: 'Selecione...'
                 values: ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado']
-
+            
             Label:
                 text: 'Início Manhã (HH:MM):'
             TextInput:
                 id: inicio_manha_input
                 hint_text: 'Ex: 08:00'
-
+            
             Label:
                 text: 'Fim Manhã (HH:MM):'
             TextInput:
                 id: fim_manha_input
                 hint_text: 'Ex: 12:00'
-
+            
             Label:
                 text: 'Início Tarde (HH:MM):'
             TextInput:
                 id: inicio_tarde_input
                 hint_text: 'Ex: 14:00'
-
+            
             Label:
                 text: 'Fim Tarde (HH:MM):'
             TextInput:
@@ -165,38 +235,18 @@ ScreenManager:
             size_hint_y: None
             height: dp(50)
             on_press: root.salvar_agenda()
-
-        # Seção de Visualização da Agenda
+        
         Label:
             text: "Agenda Semanal Salva"
             size_hint_y: None
             height: self.texture_size[1]
             bold: True
-            padding_y: dp(15)
+            padding: [0, dp(15)]
         
         ScrollView:
             GridLayout:
                 id: agenda_display_grid
-                cols: 5 # Dia | Início Manhã | Fim Manhã | Início Tarde | Fim Tarde
+                cols: 5
                 size_hint_y: None
                 height: self.minimum_height
 
-<NotificationPopup>:
-    size_hint: 0.6, 0.4
-    auto_dismiss: False
-    title: "Status do Cadastro"
-    BoxLayout:
-        orientation: 'vertical'
-        padding: dp(10)
-        spacing: dp(10)
-        Label:
-            id: message_label
-            text: ''
-            font_size: '16sp'
-            halign: 'center'
-            valign: 'middle'
-        Button:
-            text: 'OK'
-            size_hint_y: None
-            height: dp(44)
-            on_press: root.dismiss()
